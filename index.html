@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>Aplikasi Manajemen Data Mahasiswa - Multi User</title>
+    <title>Aplikasi Manajemen Data Mahasiswa - Firebase Database</title>
     <!-- Bootstrap 5 CSS + Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
     <style>
         :root {
             --primary: #4361ee;
@@ -16,37 +19,25 @@
             --warning: #ff9800;
             --dark: #1a1a2e;
         }
-        
-        * {
-            box-sizing: border-box;
-        }
-        
+        * { box-sizing: border-box; }
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        
-        .container, .container-fluid {
-            padding-left: 12px;
-            padding-right: 12px;
-        }
-        
+        .container, .container-fluid { padding-left: 12px; padding-right: 12px; }
         .card {
             border-radius: 20px;
             box-shadow: 0 8px 20px rgba(0,0,0,0.15);
             margin-bottom: 20px;
-            transition: all 0.2s ease;
             overflow: hidden;
         }
-        
         .card-header {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
             border-radius: 20px 20px 0 0 !important;
             padding: 14px 18px;
         }
-        
         .btn {
             border-radius: 50px;
             padding: 10px 18px;
@@ -54,46 +45,18 @@
             transition: all 0.2s ease;
             margin-bottom: 6px;
         }
-        
-        .btn-sm {
-            padding: 6px 12px;
-            font-size: 0.85rem;
-        }
-        
-        .btn:active {
-            transform: scale(0.97);
-        }
-        
-        .table-responsive {
-            border-radius: 16px;
-            overflow-x: auto;
-        }
-        
-        .table {
-            min-width: 500px;
-            margin-bottom: 0;
-        }
-        
-        .table thead {
-            background: var(--dark);
-            color: white;
-        }
-        
-        .table th, .table td {
-            padding: 12px 10px;
-            vertical-align: middle;
-        }
-        
-        .search-box {
-            position: relative;
-        }
-        
+        .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+        .btn:active { transform: scale(0.97); }
+        .table-responsive { border-radius: 16px; overflow-x: auto; }
+        .table { min-width: 500px; margin-bottom: 0; }
+        .table thead { background: var(--dark); color: white; }
+        .table th, .table td { padding: 12px 10px; vertical-align: middle; }
+        .search-box { position: relative; }
         .search-box input {
             padding-left: 42px;
             border-radius: 50px;
             height: 48px;
         }
-        
         .search-box i {
             position: absolute;
             left: 18px;
@@ -101,7 +64,6 @@
             transform: translateY(-50%);
             color: #aaa;
         }
-        
         .list-group-item {
             padding: 12px 16px;
             border-left: none;
@@ -110,11 +72,7 @@
             background: white;
             cursor: pointer;
         }
-        
-        .list-group-item:hover {
-            background-color: #f8f9fa;
-        }
-        
+        .list-group-item:hover { background-color: #f8f9fa; }
         .stat-card {
             background: white;
             border-radius: 20px;
@@ -122,25 +80,17 @@
             text-align: center;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
         }
-        
-        .stat-number {
-            font-size: 2rem;
-            font-weight: bold;
-            color: var(--primary);
-        }
-        
+        .stat-number { font-size: 2rem; font-weight: bold; color: var(--primary); }
         .complexity-badge {
             font-size: 0.7rem;
             padding: 4px 10px;
             border-radius: 30px;
             display: inline-block;
         }
-        
         .complexity-O1 { background: #4caf50; color: white; }
         .complexity-On { background: #ff9800; color: white; }
         .complexity-On2 { background: #f44336; color: white; }
         .complexity-Ologn { background: #2196f3; color: white; }
-        
         .toast-notification {
             position: fixed;
             bottom: 20px;
@@ -152,78 +102,35 @@
             text-align: center;
             pointer-events: none;
         }
-        
         .toast-notification > div {
             border-radius: 60px;
             font-size: 0.9rem;
             font-weight: 500;
         }
-        
-        .login-container {
-            max-width: 450px;
-            margin: 30px auto;
-            padding: 0 16px;
-        }
-        
-        .dashboard-container {
-            display: none;
-            animation: fadeIn 0.3s ease;
-        }
-        
+        .login-container { max-width: 450px; margin: 30px auto; padding: 0 16px; }
+        .dashboard-container { display: none; animation: fadeIn 0.3s ease; }
         .form-control, .form-select {
             border-radius: 16px;
             padding: 12px 16px;
             border: 1px solid #ddd;
         }
-        
-        .form-label {
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-        
-        .navbar {
-            border-radius: 20px;
-            padding: 10px 16px;
-        }
-        
+        .form-label { font-weight: 600; margin-bottom: 6px; }
+        .navbar { border-radius: 20px; padding: 10px 16px; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        
-        .modal-content {
-            border-radius: 28px;
-        }
-        
+        .modal-content { border-radius: 28px; }
         @media (max-width: 768px) {
-            .btn {
-                padding: 8px 12px;
-                font-size: 0.85rem;
-            }
-            .stat-number {
-                font-size: 1.5rem;
-            }
-            .table th, .table td {
-                padding: 8px 6px;
-                font-size: 0.8rem;
-            }
+            .btn { padding: 8px 12px; font-size: 0.85rem; }
+            .stat-number { font-size: 1.5rem; }
+            .table th, .table td { padding: 8px 6px; font-size: 0.8rem; }
         }
-        
         @media (max-width: 480px) {
-            .btn {
-                width: 100%;
-                margin-bottom: 8px;
-            }
-            .action-buttons {
-                display: flex;
-                gap: 5px;
-            }
-            .action-buttons .btn {
-                width: auto;
-                margin-bottom: 0;
-            }
+            .btn { width: 100%; margin-bottom: 8px; }
+            .action-buttons { display: flex; gap: 5px; }
+            .action-buttons .btn { width: auto; margin-bottom: 0; }
         }
-        
         .footer-info {
             text-align: center;
             padding: 15px;
@@ -231,7 +138,6 @@
             font-size: 0.8rem;
             opacity: 0.8;
         }
-        
         .loading {
             position: fixed;
             top: 50%;
@@ -244,27 +150,70 @@
             border-radius: 10px;
             display: none;
         }
-        
-        .guest-mode {
-            background: linear-gradient(135deg, #11998e, #38ef7d);
+        .online-badge {
+            background: #4caf50;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            animation: pulse 2s infinite;
         }
-        
-        .demo-account {
-            font-size: 12px;
-            margin-top: 15px;
-            padding: 10px;
-            background: #f0f0f0;
+        .firebase-badge {
+            background: #FFCA28;
+            color: #000;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        .sync-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.8);
+            padding: 8px 15px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.75rem;
+            backdrop-filter: blur(5px);
+        }
+        .db-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .db-connected { background-color: #4caf50; box-shadow: 0 0 5px #4caf50; }
+        .db-disconnected { background-color: #f44336; }
+        .data-preview {
+            background: #f8f9fa;
             border-radius: 10px;
+            padding: 10px;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
         }
     </style>
 </head>
 <body>
 
 <div class="loading" id="loading">
-    <i class="fas fa-spinner fa-spin me-2"></i> Memproses...
+    <i class="fas fa-spinner fa-spin me-2"></i> Menghubungkan ke Firebase...
 </div>
 
 <div class="toast-notification" id="toast"></div>
+
+<div class="sync-status" id="syncStatus">
+    <span class="db-status" id="dbStatus"></span>
+    <i class="fas fa-fire"></i> <span id="statusText">Firebase Realtime DB</span>
+</div>
 
 <!-- Login Container -->
 <div id="loginContainer" class="container">
@@ -272,9 +221,12 @@
         <div class="card border-0 shadow-lg">
             <div class="card-header text-center">
                 <h3><i class="fas fa-graduation-cap me-2"></i>Manajemen Data Mahasiswa</h3>
-                <p class="mb-0 small">Silakan login untuk melanjutkan</p>
+                <p class="mb-0 small"><i class="fas fa-fire"></i> Firebase Realtime Database</p>
             </div>
             <div class="card-body p-4">
+                <div class="alert alert-info small">
+                    <i class="fas fa-info-circle"></i> Sistem online realtime menggunakan Firebase
+                </div>
                 <form id="loginForm">
                     <div class="mb-3">
                         <label class="form-label"><i class="fas fa-user"></i> Username</label>
@@ -296,8 +248,10 @@
                         </button>
                     </div>
                 </form>
-                <div class="demo-account text-center">
+                <div class="demo-account text-center mt-3">
                     <small><i class="fas fa-info-circle"></i> Demo akun: <strong>admin</strong> / <strong>admin123</strong></small>
+                    <hr class="my-2">
+                    <small><i class="fas fa-database"></i> Data tersimpan di Firebase Cloud (realtime)</small>
                 </div>
             </div>
         </div>
@@ -311,6 +265,8 @@
             <div class="container-fluid flex-wrap">
                 <a class="navbar-brand" href="#">
                     <i class="fas fa-graduation-cap me-2"></i>Sistem Informasi Mahasiswa
+                    <span class="firebase-badge ms-2"><i class="fas fa-fire"></i> Firebase Realtime</span>
+                    <span class="online-badge ms-2"><i class="fas fa-cloud-upload-alt"></i> Online</span>
                 </a>
                 <div class="d-flex mt-2 mt-sm-0 align-items-center gap-2">
                     <span class="navbar-text small">
@@ -346,8 +302,8 @@
                         <button class="list-group-item list-group-item-action" onclick="showSection('complexity')">
                             <i class="fas fa-chart-line text-danger me-3 fa-fw"></i> Time Complexity
                         </button>
-                        <button class="list-group-item list-group-item-action" onclick="showSection('backup')">
-                            <i class="fas fa-database text-secondary me-3 fa-fw"></i> Backup & Restore
+                        <button class="list-group-item list-group-item-action" onclick="showSection('database')">
+                            <i class="fas fa-database text-secondary me-3 fa-fw"></i> Database Info
                         </button>
                     </div>
                 </div>
@@ -376,13 +332,15 @@
                 
                 <div class="card mt-3 shadow-sm">
                     <div class="card-header py-2">
-                        <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Info</h5>
+                        <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Info Sistem</h5>
                     </div>
                     <div class="card-body">
                         <small class="text-muted">
-                            <i class="fas fa-database"></i> Data tersimpan otomatis<br>
-                            <i class="fas fa-users"></i> Support Multi User<br>
-                            <i class="fas fa-chart-line"></i> Visualisasi Algoritma
+                            <i class="fas fa-fire"></i> Database: Firebase Realtime<br>
+                            <i class="fas fa-sync-alt"></i> Realtime Sync<br>
+                            <i class="fas fa-users"></i> Multi User Online<br>
+                            <i class="fas fa-globe"></i> Akses dari mana saja<br>
+                            <i class="fas fa-shield-alt"></i> Aman & Terenkripsi
                         </small>
                     </div>
                 </div>
@@ -424,7 +382,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex gap-2 mt-4 flex-wrap">
-                                    <button type="submit" class="btn btn-success flex-grow-1"><i class="fas fa-save me-2"></i>Simpan Data</button>
+                                    <button type="submit" class="btn btn-success flex-grow-1"><i class="fas fa-save me-2"></i>Simpan ke Firebase</button>
                                     <button type="reset" class="btn btn-secondary flex-grow-1"><i class="fas fa-undo me-2"></i>Reset</button>
                                 </div>
                             </form>
@@ -437,7 +395,7 @@
                         <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
                             <h5 class="mb-0"><i class="fas fa-table me-2"></i>Daftar Mahasiswa</h5>
                             <div class="mt-2 mt-sm-0">
-                                <button class="btn btn-sm btn-primary" onclick="refreshTable()"><i class="fas fa-refresh"></i> Refresh</button>
+                                <button class="btn btn-sm btn-primary" onclick="loadMahasiswaFromFirebase()"><i class="fas fa-refresh"></i> Refresh</button>
                             </div>
                         </div>
                         <div class="card-body p-2 p-md-3">
@@ -446,7 +404,13 @@
                                     <thead>
                                         <tr><th>No</th><th>NIM</th><th>Nama</th><th>Jurusan</th><th>Email</th><th>Aksi</th></tr>
                                     </thead>
-                                    <tbody id="mahasiswaTableBody"></tbody>
+                                    <tbody id="mahasiswaTableBody">
+                                        <tr id="loadingRow">
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                <i class="fas fa-spinner fa-spin me-2"></i> Memuat data dari Firebase...
+                                            </td>
+                                        </tr>
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
@@ -523,33 +487,45 @@
                     </div>
                 </div>
                 
-                <div id="sectionBackup" class="content-section" style="display:none;">
+                <div id="sectionDatabase" class="content-section" style="display:none;">
                     <div class="card shadow-sm">
                         <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-database me-2"></i>Backup & Restore Data</h5>
+                            <h5 class="mb-0"><i class="fas fa-fire me-2"></i>Info Firebase Database</h5>
                         </div>
                         <div class="card-body">
+                            <div class="alert alert-success" id="connectionAlert">
+                                <i class="fas fa-check-circle"></i> 
+                                <strong>Firebase Realtime Database Terhubung!</strong><br>
+                                Semua data tersimpan secara realtime di cloud Firebase.
+                            </div>
+                            
                             <div class="row g-3">
-                                <div class="col-12 col-md-6">
-                                    <div class="alert alert-info">
-                                        <i class="fas fa-info-circle"></i> Export data ke file
+                                <div class="col-12">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6><i class="fas fa-database"></i> Data Saat Ini di Firebase</h6>
+                                            <div id="firebaseDataPreview" class="data-preview">
+                                                <span class="text-muted">Klik "Lihat Data" untuk melihat isi database</span>
+                                            </div>
+                                            <button class="btn btn-sm btn-info mt-2" onclick="viewFirebaseData()">
+                                                <i class="fas fa-eye"></i> Lihat Data Firebase
+                                            </button>
+                                            <button class="btn btn-sm btn-warning mt-2" onclick="testFirebaseConnection()">
+                                                <i class="fas fa-plug"></i> Test Koneksi
+                                            </button>
+                                        </div>
                                     </div>
-                                    <button class="btn btn-success w-100 mb-2" onclick="exportToJSON()">
-                                        <i class="fas fa-download me-2"></i>Export ke JSON
-                                    </button>
-                                    <button class="btn btn-primary w-100" onclick="exportToCSV()">
-                                        <i class="fas fa-file-csv me-2"></i>Export ke CSV
-                                    </button>
                                 </div>
-                                <div class="col-12 col-md-6">
-                                    <div class="alert alert-warning">
-                                        <i class="fas fa-exclamation-triangle"></i> Restore akan mengganti semua data
-                                    </div>
-                                    <input type="file" class="form-control mb-2" id="importFile" accept=".json">
-                                    <button class="btn btn-danger w-100" onclick="importFromJSON()">
-                                        <i class="fas fa-upload me-2"></i>Import dari JSON
-                                    </button>
-                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <button class="btn btn-danger w-100" onclick="resetFirebaseData()" id="resetBtn">
+                                    <i class="fas fa-trash-alt me-2"></i>Reset Semua Data (Hati-hati!)
+                                </button>
+                                <button class="btn btn-success w-100 mt-2" onclick="seedDefaultData()">
+                                    <i class="fas fa-database me-2"></i>Isi Data Default
+                                </button>
+                                <small class="text-muted d-block text-center mt-2">Menghapus semua data mahasiswa dari Firebase</small>
                             </div>
                         </div>
                     </div>
@@ -558,7 +534,7 @@
         </div>
         
         <div class="footer-info">
-            <small><i class="fas fa-database"></i> Database Local Storage | <i class="fas fa-users"></i> Multi User Support | <i class="fas fa-chart-line"></i> Visualisasi Algoritma</small>
+            <small><i class="fas fa-fire"></i> Firebase Realtime Database | <i class="fas fa-sync-alt"></i> Live Sync | <i class="fas fa-shield-alt"></i> Secure Connection</small>
         </div>
     </div>
 </div>
@@ -637,92 +613,157 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    // ==================== KONFIGURASI FIREBASE ====================
+    // GANTI dengan konfigurasi Firebase ANDA sendiri!
+    // Cara mendapatkannya: 
+    // 1. Buka https://console.firebase.google.com
+    // 2. Pilih project Anda
+    // 3. Klik ikon gear (Settings) → Project settings
+    // 4. Scroll ke bawah → Your apps → </> (Web)
+    // 5. Copy firebaseConfig di sini
+    
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDgCqWdaehCjlYbpWs6l2ZKAZqRxbsiPOc",
+  authDomain: "aplikasi-mahasiswa-1f809.firebaseapp.com",
+  databaseURL: "https://aplikasi-mahasiswa-1f809-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "aplikasi-mahasiswa-1f809",
+  storageBucket: "aplikasi-mahasiswa-1f809.firebasestorage.app",
+  messagingSenderId: "956531269278",
+  appId: "1:956531269278:web:8c00f04d4ff0c0e237e58f",
+  measurementId: "G-TBP2F8X9XH"
+};
+    
     // Data Global
+    let app, database;
     let mahasiswaList = [];
     let currentUser = null;
     let allUsers = [];
-
-    // Inisialisasi Data
-    function initData() {
-        // Load data mahasiswa
-        const storedMahasiswa = localStorage.getItem('mahasiswa_db');
-        if (storedMahasiswa) {
-            try {
-                mahasiswaList = JSON.parse(storedMahasiswa);
-            } catch(e) {
-                mahasiswaList = [];
+    
+    // Inisialisasi Firebase
+    function initFirebase() {
+        try {
+            if (!firebase.apps.length) {
+                app = firebase.initializeApp(firebaseConfig);
+                database = firebase.database();
+                console.log("✅ Firebase berhasil diinisialisasi");
+                updateDbStatus(true);
+                showToast("Terhubung ke Firebase!", "success");
+            } else {
+                database = firebase.database();
+                updateDbStatus(true);
             }
-        }
-        
-        if (!mahasiswaList || mahasiswaList.length === 0) {
-            mahasiswaList = [
-                { nim: "2022001001", nama: "Ahmad Wijaya", email: "ahmad@student.com", jurusan: "Teknik Informatika" },
-                { nim: "2022001002", nama: "Budi Santoso", email: "budi@student.com", jurusan: "Sistem Informasi" },
-                { nim: "2022001003", nama: "Citra Dewi", email: "citra@student.com", jurusan: "Teknik Komputer" },
-                { nim: "2022001004", nama: "Dian Permata", email: "dian@student.com", jurusan: "Manajemen Informatika" },
-                { nim: "2022001005", nama: "Eko Prasetyo", email: "eko@student.com", jurusan: "Teknik Informatika" }
-            ];
-            saveData();
-        }
-        
-        // Load users
-        const storedUsers = localStorage.getItem('users_db');
-        if (storedUsers) {
-            try {
-                allUsers = JSON.parse(storedUsers);
-            } catch(e) {
-                allUsers = [];
-            }
-        }
-        
-        if (!allUsers || allUsers.length === 0) {
-            allUsers = [
-                { username: "admin", password: "admin123" },
-                { username: "user1", password: "user123" },
-                { username: "user2", password: "user123" }
-            ];
-            localStorage.setItem('users_db', JSON.stringify(allUsers));
+        } catch (error) {
+            console.error("❌ Error init Firebase:", error);
+            updateDbStatus(false);
+            showToast("Gagal koneksi ke Firebase! Periksa konfigurasi.", "error");
         }
     }
-
-    function saveData() {
-        localStorage.setItem('mahasiswa_db', JSON.stringify(mahasiswaList));
-        updateStats();
-        if (document.getElementById('sectionList').style.display !== 'none') {
+    
+    function updateDbStatus(connected) {
+        const dbStatus = document.getElementById('dbStatus');
+        const statusText = document.getElementById('statusText');
+        if (connected) {
+            dbStatus.className = 'db-status db-connected';
+            if (statusText) statusText.innerHTML = 'Firebase Connected ✅';
+        } else {
+            dbStatus.className = 'db-status db-disconnected';
+            if (statusText) statusText.innerHTML = 'Firebase Offline ⚠️';
+        }
+    }
+    
+    function testFirebaseConnection() {
+        if (!database) {
+            showToast("Firebase belum diinisialisasi!", "error");
+            return;
+        }
+        
+        showLoading();
+        database.ref('.info/connected').once('value').then((snap) => {
+            hideLoading();
+            if (snap.val() === true) {
+                showToast("✅ Koneksi ke Firebase BERHASIL! Database online.", "success");
+                updateDbStatus(true);
+            } else {
+                showToast("❌ Koneksi ke Firebase GAGAL! Periksa konfigurasi.", "error");
+                updateDbStatus(false);
+            }
+        }).catch((error) => {
+            hideLoading();
+            showToast("Error: " + error.message, "error");
+            updateDbStatus(false);
+        });
+    }
+    
+    // ==================== FUNGSI CRUD FIREBASE ====================
+    
+    // Load data mahasiswa dari Firebase
+    async function loadMahasiswaFromFirebase() {
+        if (!database) {
+            showToast("Firebase belum siap!", "error");
+            return;
+        }
+        
+        showLoading();
+        document.getElementById('statusText').innerHTML = 'Loading data...';
+        
+        try {
+            const snapshot = await database.ref('mahasiswa').once('value');
+            const data = snapshot.val();
+            
+            console.log("Data dari Firebase:", data);
+            
+            if (data) {
+                mahasiswaList = Object.values(data);
+                console.log(`✅ Loaded ${mahasiswaList.length} data dari Firebase`);
+                showToast(`Berhasil memuat ${mahasiswaList.length} data dari Firebase`, 'success');
+            } else {
+                console.log("ℹ️ Tidak ada data di Firebase, menggunakan data default");
+                // Data default jika kosong
+                mahasiswaList = [
+                    { nim: "2022001001", nama: "Ahmad Wijaya", email: "ahmad@student.com", jurusan: "Teknik Informatika" },
+                    { nim: "2022001002", nama: "Budi Santoso", email: "budi@student.com", jurusan: "Sistem Informasi" },
+                    { nim: "2022001003", nama: "Citra Dewi", email: "citra@student.com", jurusan: "Teknik Komputer" },
+                    { nim: "2022001004", nama: "Dian Permata", email: "dian@student.com", jurusan: "Manajemen Informatika" },
+                    { nim: "2022001005", nama: "Eko Prasetyo", email: "eko@student.com", jurusan: "Teknik Informatika" }
+                ];
+                await saveAllMahasiswaToFirebase();
+                showToast("Data default telah ditambahkan ke Firebase", 'info');
+            }
+            
+            updateStats();
             refreshTable();
+            document.getElementById('statusText').innerHTML = 'Firebase Connected ✅';
+            
+        } catch (error) {
+            console.error("❌ Error loading data:", error);
+            showToast("Gagal memuat data dari Firebase: " + error.message, 'error');
+            document.getElementById('statusText').innerHTML = 'Error loading data';
         }
+        hideLoading();
     }
-
-    function showLoading() {
-        document.getElementById('loading').style.display = 'flex';
-    }
-
-    function hideLoading() {
-        document.getElementById('loading').style.display = 'none';
-    }
-
-    function showToast(message, type = 'success') {
-        const toast = document.getElementById('toast');
-        const bgColor = type === 'success' ? '#4caf50' : type === 'error' ? '#f44336' : '#ff9800';
-        const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle';
-        toast.innerHTML = `<div style="background: ${bgColor}; color: white; padding: 12px 20px; border-radius: 60px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
-            <i class="fas fa-${icon} me-2"></i>${message}
-        </div>`;
-        toast.style.display = 'block';
-        setTimeout(() => { toast.style.display = 'none'; }, 3000);
-    }
-
-    // Cek izin edit (Guest tidak bisa edit)
-    function canEdit() {
-        if (currentUser === 'Guest') {
-            showToast('Mode Tamu: Anda hanya dapat melihat data!', 'error');
+    
+    // Simpan semua data mahasiswa ke Firebase
+    async function saveAllMahasiswaToFirebase() {
+        if (!database) return false;
+        
+        try {
+            const mahasiswaRef = database.ref('mahasiswa');
+            const updates = {};
+            mahasiswaList.forEach(mhs => {
+                updates[mhs.nim] = mhs;
+            });
+            await mahasiswaRef.set(updates);
+            console.log("✅ Data berhasil disimpan ke Firebase");
+            return true;
+        } catch (error) {
+            console.error("❌ Error saving to Firebase:", error);
             return false;
         }
-        return true;
     }
-
-    // CRUD Operations
-    function tambahMahasiswa(nim, nama, email, jurusan) {
+    
+    // Tambah mahasiswa
+    async function tambahMahasiswa(nim, nama, email, jurusan) {
         if (!canEdit()) return false;
         
         try {
@@ -731,21 +772,255 @@
             if (!email.includes('@') || !email.includes('.')) throw new Error('Email tidak valid!');
             if (!jurusan) throw new Error('Pilih jurusan!');
             
+            // Cek duplikat
             if (mahasiswaList.some(m => m.nim === nim)) throw new Error('NIM sudah terdaftar!');
             
-            mahasiswaList.push({ nim: nim.trim(), nama: nama.trim(), email: email.trim(), jurusan });
-            saveData();
-            showToast('Data berhasil disimpan!');
+            const newMahasiswa = { nim: nim.trim(), nama: nama.trim(), email: email.trim(), jurusan };
+            
+            // Simpan ke Firebase
+            await database.ref(`mahasiswa/${nim}`).set(newMahasiswa);
+            
+            // Update local array
+            mahasiswaList.push(newMahasiswa);
+            
+            updateStats();
+            refreshTable();
+            showToast(`✅ Data ${nama} berhasil disimpan ke Firebase!`, 'success');
             return true;
         } catch (error) {
             showToast(error.message, 'error');
             return false;
         }
     }
-
-    function editMahasiswa(nim) {
+    
+    // Update mahasiswa
+    async function updateMahasiswa() {
         if (!canEdit()) return;
         
+        try {
+            const nim = document.getElementById('editNim').value;
+            const newNama = document.getElementById('editNama').value.trim();
+            const newEmail = document.getElementById('editEmail').value.trim();
+            const newJurusan = document.getElementById('editJurusan').value;
+            
+            if (newNama.length < 3) throw new Error('Nama minimal 3 karakter!');
+            if (!newEmail.includes('@') || !newEmail.includes('.')) throw new Error('Email tidak valid!');
+            
+            const updatedMahasiswa = { nim, nama: newNama, email: newEmail, jurusan: newJurusan };
+            
+            // Update di Firebase
+            await database.ref(`mahasiswa/${nim}`).update(updatedMahasiswa);
+            
+            // Update local array
+            const index = mahasiswaList.findIndex(m => m.nim === nim);
+            if (index !== -1) {
+                mahasiswaList[index] = updatedMahasiswa;
+            }
+            
+            updateStats();
+            refreshTable();
+            showToast('✅ Data berhasil diupdate di Firebase!', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    }
+    
+    // Hapus mahasiswa
+    async function hapusMahasiswa(nim) {
+        if (!canEdit()) return;
+        
+        if (confirm('Yakin ingin menghapus data ini dari Firebase?')) {
+            showLoading();
+            try {
+                await database.ref(`mahasiswa/${nim}`).remove();
+                mahasiswaList = mahasiswaList.filter(m => m.nim !== nim);
+                updateStats();
+                refreshTable();
+                showToast('✅ Data berhasil dihapus dari Firebase!', 'success');
+            } catch (error) {
+                showToast('Gagal menghapus data: ' + error.message, 'error');
+            }
+            hideLoading();
+        }
+    }
+    
+    // Seed data default
+    async function seedDefaultData() {
+        if (!canEdit()) return;
+        
+        if (confirm('Isi data default? Data yang sudah ada akan ditimpa!')) {
+            showLoading();
+            try {
+                mahasiswaList = [
+                    { nim: "2022001001", nama: "Ahmad Wijaya", email: "ahmad@student.com", jurusan: "Teknik Informatika" },
+                    { nim: "2022001002", nama: "Budi Santoso", email: "budi@student.com", jurusan: "Sistem Informasi" },
+                    { nim: "2022001003", nama: "Citra Dewi", email: "citra@student.com", jurusan: "Teknik Komputer" },
+                    { nim: "2022001004", nama: "Dian Permata", email: "dian@student.com", jurusan: "Manajemen Informatika" },
+                    { nim: "2022001005", nama: "Eko Prasetyo", email: "eko@student.com", jurusan: "Teknik Informatika" }
+                ];
+                await saveAllMahasiswaToFirebase();
+                updateStats();
+                refreshTable();
+                showToast('✅ Data default berhasil ditambahkan!', 'success');
+            } catch (error) {
+                showToast('Error: ' + error.message, 'error');
+            }
+            hideLoading();
+        }
+    }
+    
+    async function resetFirebaseData() {
+        if (!canEdit()) return;
+        
+        if (confirm('PERINGATAN! Ini akan menghapus SEMUA data mahasiswa di Firebase. Lanjutkan?')) {
+            showLoading();
+            try {
+                await database.ref('mahasiswa').remove();
+                mahasiswaList = [];
+                updateStats();
+                refreshTable();
+                showToast('✅ Semua data telah dihapus dari Firebase!', 'success');
+            } catch (error) {
+                showToast('Gagal menghapus data: ' + error.message, 'error');
+            }
+            hideLoading();
+        }
+    }
+    
+    async function viewFirebaseData() {
+        if (!database) {
+            showToast("Firebase belum siap!", "error");
+            return;
+        }
+        
+        showLoading();
+        try {
+            const snapshot = await database.ref('mahasiswa').once('value');
+            const data = snapshot.val();
+            const previewDiv = document.getElementById('firebaseDataPreview');
+            
+            if (data) {
+                const count = Object.keys(data).length;
+                previewDiv.innerHTML = `<strong>📊 Total data: ${count} mahasiswa</strong><br><pre style="font-size:11px; background:#fff; padding:10px; border-radius:8px; overflow-x:auto;">${JSON.stringify(data, null, 2)}</pre>`;
+                showToast(`Data ditemukan: ${count} mahasiswa`, 'success');
+            } else {
+                previewDiv.innerHTML = '<span class="text-muted">📭 Belum ada data di Firebase. Silakan tambah data terlebih dahulu.</span>';
+                showToast('Belum ada data di Firebase', 'info');
+            }
+        } catch (error) {
+            showToast('Error: ' + error.message, 'error');
+        }
+        hideLoading();
+    }
+    
+    // ==================== FUNGSI USER AUTH ====================
+    
+    async function loadUsersFromFirebase() {
+        if (!database) return;
+        
+        try {
+            const snapshot = await database.ref('users').once('value');
+            const data = snapshot.val();
+            
+            if (data) {
+                allUsers = Object.values(data);
+            } else {
+                allUsers = [
+                    { username: "admin", password: "admin123" },
+                    { username: "user1", password: "user123" }
+                ];
+                const usersRef = database.ref('users');
+                const updates = {};
+                allUsers.forEach(user => { updates[user.username] = user; });
+                await usersRef.set(updates);
+            }
+        } catch (error) {
+            console.error("Error loading users:", error);
+            allUsers = [
+                { username: "admin", password: "admin123" },
+                { username: "user1", password: "user123" }
+            ];
+        }
+    }
+    
+    async function register() {
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirmPassword').value;
+        
+        try {
+            if (username.length < 3) throw new Error('Username minimal 3 karakter!');
+            if (password.length < 4) throw new Error('Password minimal 4 karakter!');
+            if (password !== confirm) throw new Error('Password tidak cocok!');
+            if (allUsers.some(u => u.username === username)) throw new Error('Username sudah terdaftar!');
+            
+            const newUser = { username, password };
+            await database.ref(`users/${username}`).set(newUser);
+            allUsers.push(newUser);
+            
+            showToast('Registrasi berhasil! Silakan login.', 'success');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('registerModal'));
+            if (modal) modal.hide();
+            document.getElementById('registerForm').reset();
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    }
+    
+    async function login() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        
+        showLoading();
+        try {
+            const snapshot = await database.ref(`users/${username}`).once('value');
+            const user = snapshot.val();
+            
+            if (user && user.password === password) {
+                currentUser = username;
+                localStorage.setItem('currentUser', username);
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('dashboardContainer').style.display = 'block';
+                document.getElementById('currentUser').textContent = username;
+                document.getElementById('userRoleBadge').textContent = 'User';
+                showToast(`Selamat datang, ${username}!`, 'success');
+                await loadMahasiswaFromFirebase();
+                document.getElementById('loginForm').reset();
+            } else {
+                showToast('Username atau password salah!', 'error');
+            }
+        } catch (error) {
+            showToast('Error: ' + error.message, 'error');
+        }
+        hideLoading();
+    }
+    
+    function guestLogin() {
+        currentUser = 'Guest';
+        localStorage.setItem('currentUser', 'Guest');
+        document.getElementById('loginContainer').style.display = 'none';
+        document.getElementById('dashboardContainer').style.display = 'block';
+        document.getElementById('currentUser').textContent = 'Guest';
+        document.getElementById('userRoleBadge').textContent = 'Read Only';
+        document.getElementById('userRoleBadge').style.backgroundColor = '#6c757d';
+        showToast('Selamat datang, Guest! (Mode Baca)', 'info');
+        loadMahasiswaFromFirebase();
+    }
+    
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('currentUser');
+        document.getElementById('loginContainer').style.display = 'block';
+        document.getElementById('dashboardContainer').style.display = 'none';
+        document.getElementById('loginForm').reset();
+        showToast('Anda telah logout.', 'info');
+    }
+    
+    // ==================== FUNGSI UTAMA ====================
+    
+    function editMahasiswa(nim) {
+        if (!canEdit()) return;
         const mhs = mahasiswaList.find(m => m.nim === nim);
         if (mhs) {
             document.getElementById('editNim').value = nim;
@@ -755,46 +1030,7 @@
             new bootstrap.Modal(document.getElementById('editModal')).show();
         }
     }
-
-    function updateMahasiswa() {
-        if (!canEdit()) return;
-        
-        try {
-            const nim = document.getElementById('editNim').value;
-            const index = mahasiswaList.findIndex(m => m.nim === nim);
-            if (index !== -1) {
-                const newNama = document.getElementById('editNama').value.trim();
-                const newEmail = document.getElementById('editEmail').value.trim();
-                const newJurusan = document.getElementById('editJurusan').value;
-                
-                if (newNama.length < 3) throw new Error('Nama minimal 3 karakter!');
-                if (!newEmail.includes('@') || !newEmail.includes('.')) throw new Error('Email tidak valid!');
-                
-                mahasiswaList[index] = {
-                    ...mahasiswaList[index],
-                    nama: newNama,
-                    email: newEmail,
-                    jurusan: newJurusan
-                };
-                saveData();
-                showToast('Data berhasil diupdate!');
-                bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
-            }
-        } catch (error) {
-            showToast(error.message, 'error');
-        }
-    }
-
-    function hapusMahasiswa(nim) {
-        if (!canEdit()) return;
-        
-        if (confirm('Yakin ingin menghapus data ini?')) {
-            mahasiswaList = mahasiswaList.filter(m => m.nim !== nim);
-            saveData();
-            showToast('Data berhasil dihapus!');
-        }
-    }
-
+    
     function updateStats() {
         const totalSpan = document.getElementById('totalMahasiswa');
         const jurusanSpan = document.getElementById('totalJurusan');
@@ -804,13 +1040,18 @@
             jurusanSpan.textContent = uniqueJurusan.size;
         }
     }
-
+    
     function refreshTable() {
         const tbody = document.getElementById('mahasiswaTableBody');
         if (!tbody) return;
         
         tbody.innerHTML = '';
         const isGuest = currentUser === 'Guest';
+        
+        if (mahasiswaList.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-inbox"></i> Belum ada data. Silakan tambah mahasiswa baru.</td></tr>';
+            return;
+        }
         
         mahasiswaList.forEach((mhs, index) => {
             const row = tbody.insertRow();
@@ -836,9 +1077,9 @@
             }
         });
     }
-
+    
     function showSection(section) {
-        const sections = ['input', 'list', 'search', 'sort', 'complexity', 'backup'];
+        const sections = ['input', 'list', 'search', 'sort', 'complexity', 'database'];
         sections.forEach(s => {
             const el = document.getElementById(`section${s.charAt(0).toUpperCase() + s.slice(1)}`);
             if (el) el.style.display = 'none';
@@ -848,8 +1089,7 @@
         if (section === 'list') refreshTable();
         if (section === 'complexity') displayComplexity();
     }
-
-    // Search Algorithms
+    
     function searchMahasiswa() {
         const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
         const algorithm = document.getElementById('searchAlgorithm').value;
@@ -865,7 +1105,6 @@
         let steps = 0;
         
         if (algorithm === 'sequential') {
-            // Sequential search (partial match)
             for (let i = 0; i < mahasiswaList.length; i++) {
                 steps++;
                 if (mahasiswaList[i].nim.toLowerCase().includes(keyword) ||
@@ -874,7 +1113,6 @@
                 }
             }
         } else if (algorithm === 'linear') {
-            // Linear search exact match
             const isNimSearch = /^\d+$/.test(keyword);
             for (let i = 0; i < mahasiswaList.length; i++) {
                 steps++;
@@ -891,15 +1129,9 @@
                 }
             }
         } else if (algorithm === 'binary') {
-            // Binary search (exact match, need sorted data)
             const isNimSearch = /^\d+$/.test(keyword);
             const searchKey = isNimSearch ? 'nim' : 'nama';
-            
-            // Sort data for binary search
-            let sorted = [...mahasiswaList].sort((a, b) => 
-                String(a[searchKey]).localeCompare(String(b[searchKey]))
-            );
-            
+            let sorted = [...mahasiswaList].sort((a, b) => String(a[searchKey]).localeCompare(String(b[searchKey])));
             let low = 0, high = sorted.length - 1;
             while (low <= high) {
                 steps++;
@@ -933,8 +1165,7 @@
             resultDiv.innerHTML = `<div class="alert alert-danger">❌ Data tidak ditemukan! (${steps} langkah, ${timeMs} ms)</div>`;
         }
     }
-
-    // Sorting Algorithms
+    
     function sortMahasiswa() {
         const algorithm = document.getElementById('sortAlgorithm').value;
         const sortBy = document.getElementById('sortBy').value;
@@ -1015,7 +1246,7 @@
         resultDiv.innerHTML = html;
         showToast(`Sorting selesai! ${comparisons} perbandingan`, 'success');
     }
-
+    
     function displayComplexity() {
         const n = mahasiswaList.length;
         const logN = n > 0 ? Math.log2(n).toFixed(2) : 0;
@@ -1027,30 +1258,10 @@
                     <tr><th>Operasi</th><th>Algoritma</th><th>Kompleksitas</th><th>Estimasi Langkah</th></tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>Pencarian</td>
-                        <td>Linear/Sequential Search</td>
-                        <td><span class="complexity-badge complexity-On">O(n)</span></td>
-                        <td>~ ${n} langkah</td>
-                    </tr>
-                    <tr>
-                        <td>Pencarian</td>
-                        <td>Binary Search</td>
-                        <td><span class="complexity-badge complexity-Ologn">O(log n)</span></td>
-                        <td>~ ${logN} langkah</td>
-                    </tr>
-                    <tr>
-                        <td>Pengurutan</td>
-                        <td>Bubble/Insertion Sort</td>
-                        <td><span class="complexity-badge complexity-On2">O(n²)</span></td>
-                        <td>~ ${(n * n).toLocaleString()} langkah</td>
-                    </tr>
-                    <tr>
-                        <td>Pengurutan</td>
-                        <td>Quick Sort</td>
-                        <td><span class="complexity-badge complexity-Ologn">O(n log n)</span></td>
-                        <td>~ ${(n * parseFloat(logN)).toFixed(0)} langkah</td>
-                    </tr>
+                    <tr><td>Pencarian</td><td>Linear/Sequential Search</td><td><span class="complexity-badge complexity-On">O(n)</span></td><td>~ ${n} langkah</td></tr>
+                    <tr><td>Pencarian</td><td>Binary Search</td><td><span class="complexity-badge complexity-Ologn">O(log n)</span></td><td>~ ${logN} langkah</td></tr>
+                    <tr><td>Pengurutan</td><td>Bubble/Insertion Sort</td><td><span class="complexity-badge complexity-On2">O(n²)</span></td><td>~ ${(n * n).toLocaleString()} langkah</td></tr>
+                    <tr><td>Pengurutan</td><td>Quick Sort</td><td><span class="complexity-badge complexity-Ologn">O(n log n)</span></td><td>~ ${(n * parseFloat(logN)).toFixed(0)} langkah</td></tr>
                 </tbody>
             </table>
             <div class="alert alert-secondary mt-3">
@@ -1062,161 +1273,57 @@
             </div>
         `;
     }
-
-    // Backup Functions
-    function exportToJSON() {
-        const data = JSON.stringify(mahasiswaList, null, 2);
-        const blob = new Blob([data], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `mahasiswa_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Data berhasil diekspor ke JSON!');
+    
+    function showLoading() { document.getElementById('loading').style.display = 'flex'; }
+    function hideLoading() { document.getElementById('loading').style.display = 'none'; }
+    
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        const bgColor = type === 'success' ? '#4caf50' : type === 'error' ? '#f44336' : '#ff9800';
+        const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle';
+        toast.innerHTML = `<div style="background: ${bgColor}; color: white; padding: 12px 20px; border-radius: 60px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+            <i class="fas fa-${icon} me-2"></i>${message}
+        </div>`;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
     }
-
-    function exportToCSV() {
-        const headers = ['NIM', 'Nama', 'Email', 'Jurusan'];
-        const rows = [headers.join(',')];
-        mahasiswaList.forEach(m => {
-            rows.push([m.nim, m.nama, m.email, m.jurusan].map(c => `"${c.replace(/"/g, '""')}"`).join(','));
-        });
-        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `mahasiswa_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Data berhasil diekspor ke CSV!');
-    }
-
-    function importFromJSON() {
-        if (!canEdit()) return;
-        
-        const file = document.getElementById('importFile').files[0];
-        if (!file) {
-            showToast('Pilih file JSON terlebih dahulu!', 'error');
-            return;
+    
+    function canEdit() {
+        if (currentUser === 'Guest') {
+            showToast('Mode Tamu: Anda hanya dapat melihat data!', 'error');
+            return false;
         }
-        
-        const reader = new FileReader();
-        reader.onload = function(e) {
+        return true;
+    }
+    
+    async function checkAutoLogin() {
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser && savedUser !== 'Guest') {
             try {
-                const data = JSON.parse(e.target.result);
-                if (Array.isArray(data)) {
-                    // Validasi struktur data
-                    const isValid = data.every(item => 
-                        item.nim && item.nama && item.email && item.jurusan
-                    );
-                    if (!isValid) throw new Error('Format data tidak lengkap');
-                    
-                    mahasiswaList = data;
-                    saveData();
-                    showToast(`Berhasil import ${data.length} data!`);
-                    document.getElementById('importFile').value = '';
-                    refreshTable();
+                const snapshot = await database.ref(`users/${savedUser}`).once('value');
+                if (snapshot.exists()) {
+                    currentUser = savedUser;
+                    document.getElementById('loginContainer').style.display = 'none';
+                    document.getElementById('dashboardContainer').style.display = 'block';
+                    document.getElementById('currentUser').textContent = savedUser;
+                    document.getElementById('userRoleBadge').textContent = 'User';
+                    await loadMahasiswaFromFirebase();
                 } else {
-                    throw new Error('Format tidak sesuai (bukan array)');
+                    localStorage.removeItem('currentUser');
                 }
             } catch (error) {
-                showToast('File JSON tidak valid! ' + error.message, 'error');
+                console.error("Auto login error:", error);
             }
-        };
-        reader.readAsText(file);
-    }
-
-    // Authentication
-    function register() {
-        const username = document.getElementById('regUsername').value.trim();
-        const password = document.getElementById('regPassword').value;
-        const confirm = document.getElementById('regConfirmPassword').value;
-        
-        try {
-            if (username.length < 3) throw new Error('Username minimal 3 karakter!');
-            if (password.length < 4) throw new Error('Password minimal 4 karakter!');
-            if (password !== confirm) throw new Error('Password tidak cocok!');
-            if (allUsers.some(u => u.username === username)) throw new Error('Username sudah terdaftar!');
-            
-            allUsers.push({ username, password });
-            localStorage.setItem('users_db', JSON.stringify(allUsers));
-            
-            showToast('Registrasi berhasil! Silakan login.');
-            const modal = bootstrap.Modal.getInstance(document.getElementById('registerModal'));
-            if (modal) modal.hide();
-            document.getElementById('registerForm').reset();
-        } catch (error) {
-            showToast(error.message, 'error');
-        }
-    }
-
-    function login() {
-        const username = document.getElementById('loginUsername').value.trim();
-        const password = document.getElementById('loginPassword').value;
-        
-        const user = allUsers.find(u => u.username === username && u.password === password);
-        
-        if (user) {
-            currentUser = username;
-            localStorage.setItem('currentUser', username);
-            document.getElementById('loginContainer').style.display = 'none';
-            document.getElementById('dashboardContainer').style.display = 'block';
-            document.getElementById('currentUser').textContent = username;
-            document.getElementById('userRoleBadge').textContent = 'User';
-            showToast(`Selamat datang, ${username}!`);
-            updateStats();
-            refreshTable();
-            document.getElementById('loginForm').reset();
-        } else {
-            showToast('Username atau password salah!', 'error');
+        } else if (savedUser === 'Guest') {
+            guestLogin();
         }
     }
     
-    function guestLogin() {
-        currentUser = 'Guest';
-        localStorage.setItem('currentUser', 'Guest');
-        document.getElementById('loginContainer').style.display = 'none';
-        document.getElementById('dashboardContainer').style.display = 'block';
-        document.getElementById('currentUser').textContent = 'Guest';
-        document.getElementById('userRoleBadge').textContent = 'Read Only';
-        document.getElementById('userRoleBadge').style.backgroundColor = '#6c757d';
-        showToast('Selamat datang, Guest! (Mode Baca - tidak dapat mengedit data)');
-        updateStats();
-        refreshTable();
-    }
-
-    function logout() {
-        currentUser = null;
-        localStorage.removeItem('currentUser');
-        document.getElementById('loginContainer').style.display = 'block';
-        document.getElementById('dashboardContainer').style.display = 'none';
-        document.getElementById('loginForm').reset();
-        showToast('Anda telah logout.');
-    }
-
-    function checkAutoLogin() {
-        const savedUser = localStorage.getItem('currentUser');
-        if (savedUser) {
-            if (savedUser === 'Guest') {
-                guestLogin();
-            } else if (allUsers.some(u => u.username === savedUser)) {
-                currentUser = savedUser;
-                document.getElementById('loginContainer').style.display = 'none';
-                document.getElementById('dashboardContainer').style.display = 'block';
-                document.getElementById('currentUser').textContent = savedUser;
-                document.getElementById('userRoleBadge').textContent = 'User';
-                updateStats();
-                refreshTable();
-            } else {
-                localStorage.removeItem('currentUser');
-            }
-        }
-    }
-
-    // Event Listeners
-    document.addEventListener('DOMContentLoaded', () => {
-        initData();
+    // ==================== INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', async () => {
+        initFirebase();
+        await loadUsersFromFirebase();
+        await checkAutoLogin();
         
         const loginForm = document.getElementById('loginForm');
         if (loginForm) {
@@ -1228,9 +1335,9 @@
         
         const mahasiswaForm = document.getElementById('mahasiswaForm');
         if (mahasiswaForm) {
-            mahasiswaForm.addEventListener('submit', (e) => {
+            mahasiswaForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const success = tambahMahasiswa(
+                const success = await tambahMahasiswa(
                     document.getElementById('nim').value,
                     document.getElementById('nama').value,
                     document.getElementById('email').value,
@@ -1243,7 +1350,8 @@
             });
         }
         
-        checkAutoLogin();
+        // Test koneksi setelah load
+        setTimeout(() => testFirebaseConnection(), 1000);
     });
 </script>
 </body>
